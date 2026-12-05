@@ -36,7 +36,7 @@ E) **Ativar uma carta de efeito**;
 
 Após realizar uma dessas ações, passe a vez para a próxima pessoa. Antes de se aprofundar em cada tipo de ação, tenha em mente dois conceitos importantes explicados a seguir:
 
-**Condição de posicionamento**: você só pode posicionar uma carta de animal se o **número do animal** for pelo menos igual a quantidade de sementes plantadas na trilha de mesma cor, somado a quantidade de ícones de sementes (triângulo vermelho no canto superior esquerdo), presentes nas cartas de mudas e de animais posicionadas nessa trilha anteriormente.
+**Condição de posicionamento**: você só pode posicionar uma carta de animal se o total de sementes na trilha da mesma cor for igual ou maior que o número do animal. Some as sementes plantadas e os ícones de sementes (triângulos vermelhos) nas cartas de mudas e de animais que já estão nessa trilha. Por exemplo, com 3 sementes no total, você pode posicionar animais de número 1, 2 ou 3. Para um animal de número 4, precisa de pelo menos 4 sementes.
 
 **Ação extra**: os ícones abaixo do nome científico, nas cartas de animal e de muda, representam uma ação extra que você deve realizar imediatamente, desde que possa atender as condições do exato tipo de ação estabelecida. 
 
