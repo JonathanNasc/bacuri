@@ -9,7 +9,8 @@ export enum Cor {
 export enum TipoAcao {
     PLANTAR_SEMENTE = 'PLANTAR_SEMENTE', REMOVER_SEMENTE = 'REMOVER_SEMENTE',
     POSICIONAR = 'POSICIONAR', PREDAR = 'PREDAR', COMPRAR = 'COMPRAR',
-    MIGRAR = 'MIGRAR', PONTOS_EXTRA = 'PONTOS_EXTRA', DOBRAR_SLOTS = 'DOBRAR_SLOTS', NADA = 'NADA'
+    MIGRAR = 'MIGRAR', PONTOS_EXTRA = 'PONTOS_EXTRA', DOBRAR_SLOTS = 'DOBRAR_SLOTS',
+    AROEIRA = 'AROEIRA', JATOBA = 'JATOBA', NADA = 'NADA'
 }
 
 interface AcaoExtra {
@@ -97,6 +98,8 @@ class Jogador {
     id: number;
     trilhas: Record<Cor, { sementes: number, animais: Animal[], mudas: Muda[], maxSementes: number }>;
     efeitosAtivos: Efeito[] = [];
+    // Mantido para compatibilidade com os diagnósticos; a regra usa efeitosAtivos.length.
+    efeitosAtivados: number = 0;
     pontosBonusManual: number = 0;
     
     constructor(id: number, pontosBonus: number = 0) {
@@ -124,17 +127,21 @@ class Jogador {
             else seqAtual = 1;
             seqMax = Math.max(seqMax, seqAtual);
         }
-        return nums.length === 0 ? 0 : seqMax;
+        return seqMax >= 2 ? seqMax : 0;
+    }
+
+    getMaiorSequenciaGlobal(): number {
+        return Math.max(...Object.values(Cor).map(cor => this.getMaiorSequencia(cor as Cor)));
     }
 
     calcularGanhoPotencial(animal: Animal): number {
         const t = this.trilhas[animal.cor];
         const atualMaior = t.animais.reduce((m, a) => Math.max(m, a.numero), 0);
         const ganhoMaior = Math.max(0, animal.numero - atualMaior) * MULTIPLICADORES[animal.cor];
-        const seqAntes = this.getMaiorSequencia(animal.cor);
+        const seqAntes = this.getMaiorSequenciaGlobal();
         const backup = t.animais;
         t.animais = [...backup, animal];
-        const seqDepois = this.getMaiorSequencia(animal.cor);
+        const seqDepois = this.getMaiorSequenciaGlobal();
         t.animais = backup;
         return ganhoMaior + (seqDepois - seqAntes);
     }
@@ -148,8 +155,9 @@ class Jogador {
             total += t.sementes;
             const maior = t.animais.reduce((m, a) => Math.max(m, a.numero), 0);
             total += maior * MULTIPLICADORES[cor as Cor];
-            total += this.getMaiorSequencia(cor as Cor);
         }
+        // A sequência vale uma única vez: a maior sequência de uma única trilha.
+        total += this.getMaiorSequenciaGlobal();
 
         for (const e of this.efeitosAtivos) {
             const d = e.descricao.toLowerCase();
@@ -179,8 +187,14 @@ class Engine {
 
     constructor(dados: { animais: Animal[], mudas: Muda[], efeitos: Efeito[] }, pontosBonusP2: number) {
         this.deck = [...dados.animais].sort(() => Math.random() - 0.5);
-        this.mudas = [...dados.mudas].sort(() => Math.random() - 0.5);
-        this.efeitos = [...dados.efeitos].sort(() => Math.random() - 0.5);
+        // Em 2 jogadores, ficam disponíveis exatamente 2 mudas por pessoa.
+        this.mudas = embaralhar([...dados.mudas]).slice(0, 4);
+        // Cada partida recebe seus próprios objetos de efeito e suas próprias flags.
+        this.efeitos = dados.efeitos.map(e => ({
+            ...e,
+            usada: false,
+            acao: { ...e.acao, alvos: e.acao.alvos ? [...e.acao.alvos] : undefined }
+        })).sort(() => Math.random() - 0.5);
         this.pontosBonusP2 = pontosBonusP2;
         for (let i = 0; i < 4; i++) if (this.deck.length > 0) this.observatorio[i].push(this.deck.pop()!);
         for (let i = 0; i < 4; i++) if (this.efeitos.length > 0) this.poolEfeitos.push(this.efeitos.pop()!);
@@ -204,7 +218,7 @@ class Engine {
         if (profundidade > 3 || acao.tipo === TipoAcao.NADA) return;
         
         if (acao.tipo === TipoAcao.PONTOS_EXTRA && efeitoOriginario) {
-            j.efeitosAtivos.push(efeitoOriginario);
+            // A carta já foi registrada por ativarEfeito; não a conte duas vezes.
             return;
         }
 
@@ -215,14 +229,16 @@ class Engine {
                 break;
 
             case TipoAcao.MIGRAR:
+                let migrado: Animal | null = null;
                 for (const cor of Object.values(Cor)) {
                     const t = oponente.trilhas[cor];
-                    if (t.animais.length > 0) {
-                        const an = t.animais.pop()!;
-                        j.trilhas[an.cor].animais.push(an);
+                    const idx = t.animais.findIndex(an => j.getSementesTotais(an.cor) >= an.numero);
+                    if (idx !== -1) {
+                        migrado = t.animais.splice(idx, 1)[0];
                         break;
                     }
                 }
+                if (migrado) j.trilhas[migrado.cor].animais.push(migrado);
                 break;
 
             case TipoAcao.PLANTAR_SEMENTE:
@@ -248,6 +264,14 @@ class Engine {
                 }
                 break;
 
+            case TipoAcao.AROEIRA:
+                this.executarAroeira(j, oponente, profundidade);
+                break;
+
+            case TipoAcao.JATOBA:
+                this.executarJatoba(j, oponente, profundidade);
+                break;
+
             case TipoAcao.PREDAR:
                 let predado: Animal | null = null;
                 for (const cor of Object.values(Cor)) {
@@ -258,6 +282,82 @@ class Engine {
                 if (predado) this.observatorio[Math.floor(Math.random()*4)].push(predado);
                 break;
         }
+    }
+
+    private acaoDaMuda(muda: Muda): AcaoExtra {
+        // A identidade é a regra de desempate; o texto da CSV pode estar em rascunho.
+        if (muda.nome.startsWith('Aroeira')) return { tipo: TipoAcao.AROEIRA, quantidade: 1, origem: 'OBSERVATORIO' };
+        if (muda.nome.startsWith('Jatobá')) return { tipo: TipoAcao.JATOBA, quantidade: 1, origem: 'DECK' };
+        return muda.acao;
+    }
+
+    private posicionarAnimal(j: Jogador, oponente: Jogador, animal: Animal, profundidade: number) {
+        j.trilhas[animal.cor].animais.push(animal);
+        this.executarAcaoExtra(j, oponente, animal.acao, profundidade + 1);
+    }
+
+    private escolherMelhorAnimal(j: Jogador, candidatos: { animal: Animal, indice: number }[]) {
+        return candidatos
+            .filter(c => j.getSementesTotais(c.animal.cor) >= c.animal.numero)
+            .sort((a, b) => j.calcularGanhoPotencial(b.animal) - j.calcularGanhoPotencial(a.animal))[0];
+    }
+
+    private executarAroeira(j: Jogador, oponente: Jogador, profundidade: number) {
+        // Escolhe a pilha usando só seu tamanho, que é público. Só então
+        // inspeciona o conteúdo da pilha escolhida (observatório não consultável).
+        const pilha = this.observatorio.reduce<Animal[]>((melhor, atual) =>
+            atual.length > melhor.length ? atual : melhor, []);
+        const escolhido = this.escolherMelhorAnimal(j,
+            pilha.map((animal, indice) => ({ animal, indice })));
+        if (!escolhido) return;
+        const animal = pilha.splice(escolhido.indice, 1)[0];
+        this.posicionarAnimal(j, oponente, animal, profundidade);
+    }
+
+    private executarJatoba(j: Jogador, oponente: Jogador, profundidade: number) {
+        // O topo é o fim do array. Só os quatro cartões superiores entram na consulta.
+        const inicio = Math.max(0, this.deck.length - 4);
+        const candidatos: { animal: Animal, indice: number }[] = [];
+        for (let indice = inicio; indice < this.deck.length; indice++) {
+            candidatos.push({ animal: this.deck[indice], indice });
+        }
+        const escolhido = this.escolherMelhorAnimal(j, candidatos);
+        if (!escolhido) return;
+        const animal = this.deck.splice(escolhido.indice, 1)[0];
+        this.posicionarAnimal(j, oponente, animal, profundidade);
+    }
+
+    revelarAnimais(j: Jogador, oponente: Jogador): boolean {
+        if (this.deck.length === 0) return false;
+        const reveladas: Animal[] = [this.deck.pop()!];
+        if (this.deck.length > 0) reveladas.push(this.deck.pop()!);
+        // Mantém a política anterior: o bot usa a primeira carta elegível.
+        const escolhido = reveladas.findIndex(animal => j.getSementesTotais(animal.cor) >= animal.numero);
+        if (escolhido !== -1) {
+            const [animal] = reveladas.splice(escolhido, 1);
+            j.trilhas[animal.cor].animais.push(animal);
+            this.executarAcaoExtra(j, oponente, animal.acao);
+            reveladas.forEach(animal => this.observatorio[0].push(animal));
+        } else if (reveladas.length === 1) {
+            // A ação continua válida quando resta uma única carta no baralho.
+            this.observatorio[0].push(reveladas[0]);
+        } else {
+            this.observatorio[0].push(reveladas[0]);
+            this.observatorio[1].push(reveladas[1]);
+        }
+        return true;
+    }
+
+    ativarEfeito(j: Jogador, oponente: Jogador): boolean {
+        if (j.efeitosAtivos.length >= 2) return false;
+        const eIdx = this.poolEfeitos.findIndex(e => !e.usada);
+        if (eIdx === -1) return false;
+        const efeito = this.poolEfeitos[eIdx];
+        efeito.usada = true;
+        j.efeitosAtivos.push(efeito);
+        j.efeitosAtivados = j.efeitosAtivos.length;
+        this.executarAcaoExtra(j, oponente, efeito.acao, 0, efeito);
+        return true;
     }
 
     podePlantarSemente(j: Jogador, cor: Cor): boolean {
@@ -310,36 +410,19 @@ class Engine {
                 agiu = true;
             }
 
-            if (!agiu && this.deck.length >= 2) {
-                const c1 = this.deck.pop()!, c2 = this.deck.pop()!;
-                if (j.getSementesTotais(c1.cor) >= c1.numero) {
-                    j.trilhas[c1.cor].animais.push(c1); this.executarAcaoExtra(j, oponente, c1.acao);
-                    this.observatorio[0].push(c2);
-                } else if (j.getSementesTotais(c2.cor) >= c2.numero) {
-                    j.trilhas[c2.cor].animais.push(c2); this.executarAcaoExtra(j, oponente, c2.acao);
-                    this.observatorio[0].push(c1);
-                } else {
-                    this.observatorio[0].push(c1); this.observatorio[1].push(c2);
-                }
+            if (!agiu && this.deck.length > 0) {
+                this.revelarAnimais(j, oponente);
                 agiu = true;
             }
 
-            if (!agiu && j.efeitosAtivados < 2) {
-                const eIdx = this.poolEfeitos.findIndex(e => !e.usada);
-                if (eIdx !== -1) {
-                    const efeito = this.poolEfeitos[eIdx];
-                    efeito.usada = true; j.efeitosAtivados++;
-                    this.executarAcaoExtra(j, oponente, efeito.acao, 0, efeito);
-                    agiu = true;
-                }
-            }
+            if (!agiu && this.ativarEfeito(j, oponente)) agiu = true;
 
             if (!agiu && this.podePlantarMuda(j)) {
                 const m = this.mudas.pop()!;
                 const corAlvo = [Cor.PRETO, Cor.AZUL, Cor.VERDE, Cor.AMARELO].find(c => j.trilhas[c].mudas.length === 0);
                 if (corAlvo) {
                     j.trilhas[corAlvo].mudas.push(m);
-                    this.executarAcaoExtra(j, oponente, m.acao);
+                    this.executarAcaoExtra(j, oponente, this.acaoDaMuda(m));
                     agiu = true;
                 }
             }
@@ -354,6 +437,14 @@ class Engine {
         }
         return jogadores;
     }
+}
+
+function embaralhar<T>(items: T[]): T[] {
+    for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
 }
 
 function parseCSV<T>(f: string, m: (r: string[]) => T): T[] {

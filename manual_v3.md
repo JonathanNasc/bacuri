@@ -6,7 +6,7 @@ Plante as sementes e mudas nativas no momento certo e no local adequado, permiti
 ## COMPONENTES
 
 33 cartas de animais (verso azul)
-8 cartas de mudas (verso vermelho)
+11 cartas de mudas (verso vermelho), incluindo Aroeira, Jatobá e Embaúba
 16 cartas de trilha (verso verde)
 12 cartas de efeito (verso preto)
 64 sementes
@@ -22,7 +22,7 @@ Para entender a função de cada componente vá para a sessão MAPA DE COMPONENT
 
 ## OBJETIVO
 
-Vence quem tiver mais pontos ao fim da partida. Para isso, multiplique o número do maior animal de cada trilha, pelo modificador indicado nela. Some a isso a maior sequência de números em uma mesma trilha. Veja em detalhes na sessão FIM DE JOGO E CONTAGEM DE PONTOS.
+Vence quem tiver mais pontos ao fim da partida. Para isso, multiplique o número do maior animal de cada trilha, pelo modificador indicado nela. Some a isso apenas a maior sequência de números consecutivos em uma mesma trilha, se ela tiver ao menos dois animais. Veja em detalhes na sessão FIM DE JOGO E CONTAGEM DE PONTOS.
 
 ## ESTRUTURA DA PARTIDA
 
@@ -54,17 +54,23 @@ Pegue uma carta de muda que ainda esteja na mesa e escolha uma trilha para posic
 
 Os ícones vermelhos no canto superior esquerdo das cartas de muda (e de animais também), representam sementes extra a serem somadas na trilha em que essa carta estiver posicionada. Por isso, cartas de muda são úteis para aumentar a soma de sementes em cada trilha, o que é essencial para o posicionamento de animais.
 
+**Aroeira:** escolha uma pilha do observatório e consulte suas cartas. Você pode posicionar um animal de qualquer posição dessa pilha, desde que cumpra a condição de sementes na trilha da mesma cor.
+
+**Jatobá:** olhe até as próximas quatro cartas do baralho de animais. Você pode posicionar um desses animais se cumprir a condição de sementes na trilha da mesma cor. Devolva as cartas não escolhidas ao topo do baralho, na ordem original.
+
 ### C) **Atrair um animal do observatório**
 
 Você pode pegar uma carta do observatório de animais sempre que sua trilha de cor correspondente a do animal satisfaça a condição de posicionamento dela. Em seguida efetue a ação extra desta carta. Tenha em mente que o observatório de animais é composto por quatro pilhas que vão crescendo ao longo da partida, mas só é permitido selecionar cartas do topo de cada pilha. Ao escolher uma carta do topo da pilha, a próxima que estava em baixo dela passa a ficar disponível.
 
 ### D) Revelar dois animais
 
-Compre duas cartas do baralho de animais (verso azul). Caso queira e possa satisfazer a condição de posicionamento, você pode posicionar uma das cartas compradas na sua trilha correspondente. A outra carta deve ser colocada no topo de alguma das pilhas do observatório de animais, segundo sua escolha. Caso não queira, ou não possa posicionar nenhuma das cartas, as duas devem ser colocadas em uma pilha diferente do observatório de animais.
+Compre duas cartas do baralho de animais (verso azul), ou apenas uma se for a última. Se comprar só uma, você pode posicioná-la se quiser e cumprir a condição de sementes; caso contrário, coloque-a no topo de uma pilha do observatório à sua escolha. Caso queira e possa satisfazer a condição de posicionamento, você pode posicionar uma das cartas compradas na sua trilha correspondente. A outra carta deve ser colocada no topo de alguma das pilhas do observatório de animais, segundo sua escolha. Caso não queira, ou não possa posicionar nenhuma das cartas, as duas devem ser colocadas em uma pilha diferente do observatório de animais.
 
 ### E) Ativar uma carta de efeito
 
 Pegue uma das cartas de efeito sobre a mesa ainda não utilizadas e ative o seu efeito. Após ativa-la deixa-a perto da sua área de jogo. Cada pessoa só pode ativar duas cartas de efeito por partida.
+
+Quando um efeito permite **migrar** um animal, a trilha da mesma cor no destino deve cumprir a condição de sementes antes de receber a carta. O animal que está migrando não contribui para essa verificação.
 
 ## FIM DE JOGO E CONTAGEM DE PONTOS
 
@@ -75,7 +81,7 @@ Quando alguém não for capaz de realizar nenhuma das ações, encerrem a partid
 3. Anote o maior número de animal na sua trilha verde, multiplicado por dois.
 4. Anote o maior número de animal na sua trilha azul, multiplicado por três.
 5. Anote o maior número de animal na sua trilha preta, multiplicado por quatro.
-6. Anote a quantidade de animais posicionados em uma mesma trilha, cujos números formem uma sequência ininterrupta.
+6. Some apenas o comprimento da maior sequência de números consecutivos em uma única trilha, sem somar sequências de trilhas diferentes. Se não houver ao menos dois números consecutivos na mesma trilha, o bônus é zero. Exemplo: 1–2–3 na amarela e 4–5 na verde rendem 3 pontos de sequência.
 7. Anote os pontos gerados por cartas de efeito.
 8. Caso seja a segunda pessoa a jogar (em partidas de duas pessoas), some os 2 pontos de compensação inicial.
 

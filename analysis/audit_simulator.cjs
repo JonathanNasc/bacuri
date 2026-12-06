@@ -1,11 +1,18 @@
 // Reproducible diagnostic experiments, not a rules-complete replacement engine.
-// Run from any directory: node analysis/audit_simulator.cjs [games-per-scenario]
-const fs = require('node:fs');
+// Run from any directory: node analysis/audit_simulator.cjs [games-per-scenario] [new-report.json]
 const path = require('node:path');
+const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
-const original = fs.readFileSync(path.join(root, 'simulator.js'), 'utf8');
+// These exact-source experiments reproduce the simulator as originally audited,
+// not the current engine. Pin both code and input data to the imported baseline.
+const baseline = '8133bfbcfc1a133b42d2375e34deb520a51e1bd1';
+const snapshot = file => execFileSync('git', ['show', baseline + ':' + file], {cwd: root, encoding: 'utf8'});
+const original = snapshot('simulator.js');
+const baselineCsv = Object.fromEntries(['animais.csv', 'mudas.csv', 'efeitos.csv']
+  .map(file => [file, snapshot('gerador_de_cartas/' + file)]));
 const N = Number(process.argv[2] || 10000);
 const colors = ['Amarelo', 'Verde', 'Azul', 'Preto'];
 function rng(seed) {
@@ -49,7 +56,7 @@ function load(config, instrument = true) {
   }
   const math = Object.create(Math);
   math.random = rng(1);
-  const context = vm.createContext({Math: math, module: {exports: {}}, console, require: name => name === 'fs' ? {...fs, readFileSync: (p, enc) => fs.readFileSync(path.join(root, 'gerador_de_cartas', p), enc)} : require(name)});
+  const context = vm.createContext({Math: math, module: {exports: {}}, console, require: name => name === 'fs' ? {readFileSync: p => { assert.ok(Object.hasOwn(baselineCsv, p)); return baselineCsv[p]; }} : require(name)});
   vm.runInContext(source + '\nthis.api = {Engine, Jogador, animaisRaw, mudasRaw, efeitosRaw, mapearTextoParaAcao};', context);
   return {api: context.api, math};
 }
@@ -173,4 +180,5 @@ for (const config of scenarios) {
   output.results.push(result);
   console.log(JSON.stringify({...result, traces: undefined, cardPresence: undefined}));
 }
-fs.writeFileSync(path.join(__dirname, 'simulation_results.json'), JSON.stringify(output, null, 2)+'\n');
+// Leave the published historical results untouched unless writing a new file.
+if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(output, null, 2)+'\n', {flag: 'wx'});

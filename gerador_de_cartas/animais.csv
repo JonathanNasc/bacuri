@@ -11,8 +11,8 @@ Numero,Cor,Nome,Tamanho,Classe,Soma_semente,Papel,Acao_extra,Papel_1,papel_2,Pre
 10,Amarelo,Bicho-pau (Paraphasma marginale),9,Inseto,1,Presa/outros,posicionar um réptil,Presa/outros,,TRUE,FALSE,FALSE,FALSE
 11,Amarelo,Beija-flor (Augastes lumachella),10,Ave,2,Polinizador,posicionar um polinizador,Polinizador,,FALSE,FALSE,TRUE,FALSE
 12,Amarelo,Lagartixa (Hemidactylus mabouia),12,Réptil,0,Predador,predar um inseto,Predador,,FALSE,TRUE,FALSE,FALSE
-13,Amarelo,Rato-do-campo (Akodon cursor),13,Réptil,1,Predador,posicionar um dispersor azul,Predador,,FALSE,TRUE,FALSE,FALSE
-14,Amarelo,Lagarto pequeno (Heterodactylus lundii),13,Mamífero,0,"Presa/outros,Dispersor de sementes",predar um inseto,Presa/outros,Dispersor de sementes,TRUE,FALSE,FALSE,TRUE
+13,Amarelo,Rato-do-campo (Akodon cursor),13,Mamífero,1,Predador,posicionar um dispersor azul,Predador,,FALSE,TRUE,FALSE,FALSE
+14,Amarelo,Lagarto pequeno (Heterodactylus lundii),13,Réptil,0,"Presa/outros,Dispersor de sementes",predar um inseto,Presa/outros,Dispersor de sementes,TRUE,FALSE,FALSE,TRUE
 1,Verde,Sapo-cururu (Rhinella marina),15,Anfíbio,0,Presa/outros,posicionar um predador azul,Presa/outros,,TRUE,FALSE,FALSE,FALSE
 2,Verde,Morcego beija-flor (Glossophaga soricina),20,Mamífero,1,Polinizador,plantar 1 semente,Polinizador,,FALSE,FALSE,TRUE,FALSE
 3,Verde,Calango-do-Cerrado (Tropidurus oreadicus),24,Réptil,1,Predador,olhar uma pilha do observatório e escolher um animal para posicionar,Predador,,FALSE,TRUE,FALSE,FALSE
@@ -25,10 +25,10 @@ Numero,Cor,Nome,Tamanho,Classe,Soma_semente,Papel,Acao_extra,Papel_1,papel_2,Pre
 2,Azul,Tamanduá-mirim (Tamandua tetradactyla),88,Mamífero,1,"Predador,Presa/outros","comprar uma carta e se puder, posicioná-la",Predador,Presa/outros,TRUE,TRUE,FALSE,FALSE
 3,Azul,Cachorra-larga (Hydrolycus scomberoides),90,peixes ósseos,0,Predador,olhar uma pilha do observatório e escolher um animal para posicionar,Predador,,FALSE,TRUE,FALSE,FALSE
 4,Azul,Harpia (Harpia harpyja),99,Ave,0,Predador,jogar uma carta de efeito,Predador,,FALSE,TRUE,FALSE,FALSE
-5,Azul,Capivara (Hydrochoerus hydrochaeris),134,Mamífero,1,"Presa/outros,Dispensor de sementes",posicionar um peixe de qualquer cor,Presa/outros,Dispensor de sementes,TRUE,FALSE,FALSE,FALSE
-6,Azul,Lobo-guará (Chrysocyon brachyurus),147,Mamífero,0,"Predador,Dispensor de sementes",predar 1 presa verde,Predador,Dispensor de sementes,FALSE,TRUE,FALSE,FALSE
+5,Azul,Capivara (Hydrochoerus hydrochaeris),134,Mamífero,1,"Presa/outros,Dispersor de sementes",posicionar um peixe de qualquer cor,Presa/outros,Dispersor de sementes,TRUE,FALSE,FALSE,TRUE
+6,Azul,Lobo-guará (Chrysocyon brachyurus),147,Mamífero,0,"Predador,Dispersor de sementes",predar 1 presa verde,Predador,Dispersor de sementes,FALSE,TRUE,FALSE,TRUE
 1,Preto,Ema (Rhea americana),170,Ave,1,Dispersor de sementes,plantar 1 semente,Dispersor de sementes,,FALSE,FALSE,FALSE,TRUE
 2,Preto,Onça-pintada (Panthera onca),180,Mamífero,0,Predador,predar 1 presa azul,Predador,,FALSE,TRUE,FALSE,FALSE
-3,Preto,Cervo-do-pantanal (Blastocerus dichotomus),200,Mamífero,1,"Presa/outros,Dispensor de sementes",olhar uma pilha do observatório e escolher um animal para posicionar,Presa/outros,Dispensor de sementes,TRUE,FALSE,FALSE,FALSE
+3,Preto,Cervo-do-pantanal (Blastocerus dichotomus),200,Mamífero,1,"Presa/outros,Dispersor de sementes",olhar uma pilha do observatório e escolher um animal para posicionar,Presa/outros,Dispersor de sementes,TRUE,FALSE,FALSE,TRUE
 4,Preto,Pirarucu (Arapaima gigas),300,peixes ósseos,0,Predador,jogar uma carta de efeito,Predador,,FALSE,TRUE,FALSE,FALSE
 5,Preto,Sucuri-verde (Eunectes murinus),500,Réptil,0,Predador,predar 2 presas verdes,Predador,,FALSE,TRUE,FALSE,FALSE
