@@ -15,7 +15,7 @@ export enum TipoAcao {
 
 interface AcaoExtra {
     tipo: TipoAcao; quantidade: number; alvos?: string[];
-    corAlvo?: Cor | 'QUALQUER'; origem?: 'DECK' | 'OBSERVATORIO' | 'QUALQUER';
+    corAlvo?: Cor | 'QUALQUER';
 }
 
 const MULTIPLICADORES = { [Cor.AMARELO]: 1, [Cor.VERDE]: 2, [Cor.AZUL]: 3, [Cor.PRETO]: 4 };
@@ -56,6 +56,14 @@ function mapearTextoParaAcao(texto: string): AcaoExtra {
     const acao: AcaoExtra = { tipo: TipoAcao.NADA, quantidade: 0 };
     if (!t || t === "nenhuma") return acao;
 
+    // Efeitos explícitos têm prioridade sobre palavras genéricas como
+    // "posicionar" ou "sementes" no texto da mesma carta.
+    if (/^comprar uma carta\b/.test(t)) return { tipo: TipoAcao.COMPRAR, quantidade: 1 };
+    if (/\b(?:uma (?:das )?pilha(?:s)?|uma das pilhas) do observatório\b/.test(t))
+        return { tipo: TipoAcao.AROEIRA, quantidade: 1 };
+    if (/\b(?:as )?(?:próximas (?:quatro|4)|(?:quatro|4) próximas) cartas do baralho\b/.test(t))
+        return { tipo: TipoAcao.JATOBA, quantidade: 1 };
+
     if (t.includes("dobrar slot") || t.includes("aumentar dois slots")) {
         acao.tipo = TipoAcao.DOBRAR_SLOTS;
         return acao;
@@ -72,9 +80,9 @@ function mapearTextoParaAcao(texto: string): AcaoExtra {
     if (t.includes("posicionar") || t.includes("escolher") || t.includes("atrair")) {
         acao.tipo = TipoAcao.POSICIONAR;
         acao.quantidade = 1;
-        acao.origem = t.includes("observatório") ? 'OBSERVATORIO' : (t.includes("baralho") || t.includes("próximas") ? 'DECK' : 'QUALQUER');
         const alvos = ["inseto", "ave", "mamífero", "anfíbio", "réptil", "peixe", "polinizador", "dispersor", "predador", "presa"];
-        acao.alvos = alvos.filter(a => t.includes(a));
+        const textoSemAcento = t.normalize("NFD").replace(/\p{M}/gu, "");
+        acao.alvos = alvos.filter(a => textoSemAcento.includes(a.normalize("NFD").replace(/\p{M}/gu, "")));
         acao.corAlvo = t.includes("amarelo") ? Cor.AMARELO : t.includes("verde") ? Cor.VERDE : t.includes("azul") ? Cor.AZUL : t.includes("preto") ? Cor.PRETO : 'QUALQUER';
         return acao;
     }
@@ -248,21 +256,28 @@ class Engine {
                 }
                 break;
 
-            case TipoAcao.POSICIONAR:
-                const fonte = acao.origem === 'OBSERVATORIO' ? this.observatorio.flat() : this.deck;
-                const matches = fonte.filter(an => {
-                    const matchAlvo = acao.alvos?.length ? acao.alvos.some(al => an.classe.toLowerCase().includes(al) || (al === 'polinizador' && an.isPolinizador) || (al === 'dispersor' && an.isDispersor) || (al === 'predador' && an.isPredador) || (al === 'presa' && an.isPresa)) : true;
-                    const matchCor = acao.corAlvo === 'QUALQUER' || an.cor === acao.corAlvo;
-                    return matchAlvo && matchCor && j.getSementesTotais(an.cor) >= an.numero;
-                }).sort((a, b) => j.calcularGanhoPotencial(b) - j.calcularGanhoPotencial(a));
-                if (matches.length > 0) {
-                    const an = matches[0];
-                    if (acao.origem === 'OBSERVATORIO') this.removerDoObservatorio(fonte.indexOf(an));
-                    else this.deck.splice(this.deck.indexOf(an), 1);
-                    j.trilhas[an.cor].animais.push(an);
-                    this.executarAcaoExtra(j, oponente, an.acao, profundidade + 1);
+            case TipoAcao.POSICIONAR: {
+                const an = this.retirarTopoElegivel(j, animal => {
+                    const matchAlvo = !acao.alvos?.length || acao.alvos.some(al =>
+                        (animal.classe ?? '').toLowerCase().includes(al) ||
+                        (al === 'polinizador' && animal.isPolinizador) ||
+                        (al === 'dispersor' && animal.isDispersor) ||
+                        (al === 'predador' && animal.isPredador) ||
+                        (al === 'presa' && animal.isPresa));
+                    return matchAlvo && (!acao.corAlvo || acao.corAlvo === 'QUALQUER' || animal.cor === acao.corAlvo);
+                });
+                if (an) this.posicionarAnimal(j, oponente, an, profundidade);
+                break;
+            }
+
+            case TipoAcao.COMPRAR: {
+                const an = this.deck.pop();
+                if (an) {
+                    if (j.getSementesTotais(an.cor) >= an.numero) this.posicionarAnimal(j, oponente, an, profundidade);
+                    else this.observatorio[0].push(an);
                 }
                 break;
+            }
 
             case TipoAcao.AROEIRA:
                 this.executarAroeira(j, oponente, profundidade);
@@ -284,11 +299,22 @@ class Engine {
         }
     }
 
-    private acaoDaMuda(muda: Muda): AcaoExtra {
-        // A identidade é a regra de desempate; o texto da CSV pode estar em rascunho.
-        if (muda.nome.startsWith('Aroeira')) return { tipo: TipoAcao.AROEIRA, quantidade: 1, origem: 'OBSERVATORIO' };
-        if (muda.nome.startsWith('Jatobá')) return { tipo: TipoAcao.JATOBA, quantidade: 1, origem: 'DECK' };
-        return muda.acao;
+    private retirarTopoElegivel(j: Jogador, filtro: (animal: Animal) => boolean = () => true): Animal | undefined {
+        const candidatos = this.observatorio.flatMap((pilha, indice) => {
+            const animal = pilha[pilha.length - 1];
+            return animal && filtro(animal) ? [{ animal, indice }] : [];
+        });
+        const escolhido = this.escolherMelhorAnimal(j, candidatos);
+        // Não repõe a pilha do baralho mesmo se ela esvaziar.
+        return escolhido ? this.observatorio[escolhido.indice].pop() : undefined;
+    }
+
+    atrairDoObservatorio(j: Jogador, oponente: Jogador): boolean {
+        const animal = this.retirarTopoElegivel(j);
+        if (!animal) return false;
+        j.trilhas[animal.cor].animais.push(animal);
+        this.executarAcaoExtra(j, oponente, animal.acao);
+        return true;
     }
 
     private posicionarAnimal(j: Jogador, oponente: Jogador, animal: Animal, profundidade: number) {
@@ -373,14 +399,6 @@ class Engine {
         return totalMudas < 2 && this.mudas.length > 0;
     }
 
-    removerDoObservatorio(idx: number) {
-        let count = 0;
-        for (let i = 0; i < 4; i++) {
-            if (idx < count + this.observatorio[i].length) return this.observatorio[i].splice(idx - count, 1)[0];
-            count += this.observatorio[i].length;
-        }
-    }
-
     simularPartida() {
         const p1 = new Jogador(0);
         const p2 = new Jogador(1, this.pontosBonusP2);
@@ -392,23 +410,7 @@ class Engine {
         while (true) {
             const j = jogadores[turno % 2];
             const oponente = jogadores[(turno + 1) % 2];
-            let agiu = false;
-
-            const opcoesC = [];
-            for (let i = 0; i < 4; i++) {
-                const topo = this.observatorio[i][this.observatorio[i].length - 1];
-                if (topo && j.getSementesTotais(topo.cor) >= topo.numero) 
-                    opcoesC.push({ an: topo, pilha: i, ganho: j.calcularGanhoPotencial(topo) });
-            }
-            if (opcoesC.length > 0) {
-                opcoesC.sort((a,b) => b.ganho - a.ganho);
-                const esc = opcoesC[0];
-                this.observatorio[esc.pilha].pop();
-                j.trilhas[esc.an.cor].animais.push(esc.an);
-                if (this.observatorio[esc.pilha].length === 0 && this.deck.length > 0) this.observatorio[esc.pilha].push(this.deck.pop()!);
-                this.executarAcaoExtra(j, oponente, esc.an.acao);
-                agiu = true;
-            }
+            let agiu = this.atrairDoObservatorio(j, oponente);
 
             if (!agiu && this.deck.length > 0) {
                 this.revelarAnimais(j, oponente);
@@ -422,7 +424,7 @@ class Engine {
                 const corAlvo = [Cor.PRETO, Cor.AZUL, Cor.VERDE, Cor.AMARELO].find(c => j.trilhas[c].mudas.length === 0);
                 if (corAlvo) {
                     j.trilhas[corAlvo].mudas.push(m);
-                    this.executarAcaoExtra(j, oponente, this.acaoDaMuda(m));
+                    this.executarAcaoExtra(j, oponente, m.acao);
                     agiu = true;
                 }
             }

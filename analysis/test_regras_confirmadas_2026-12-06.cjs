@@ -19,3 +19,71 @@ test("a última carta pode ser posicionada ou ir ao observatório",()=>{for (let
 test("Aroeira só consulta a pilha escolhida, pode retirar debaixo do topo e não bagunça a ordem",()=>{const [e,j,o]=novo(); const a=animal(7), b=animal(2), c=animal(8), d=animal(4); e.observatorio=[[a,b,c],[d],[],[]]; j.trilhas[C.VERDE].sementes=4; e.executarAcaoExtra(j,o,acao(T.AROEIRA)); assert.deepEqual(e.observatorio[0],[a,c]); assert.deepEqual(e.observatorio[1],[d]); assert.equal(j.trilhas[C.VERDE].animais[0],b);});
 test("Jatobá não vê a quinta carta e devolve as demais na mesma ordem",()=>{const [e,j,o]=novo(); const a=animal(4), b=animal(8), c=animal(2), d=animal(7), f=animal(6); e.deck=[a,b,c,d,f]; j.trilhas[C.VERDE].sementes=4; e.executarAcaoExtra(j,o,acao(T.JATOBA)); assert.deepEqual(e.deck,[a,b,d,f]); assert.equal(j.trilhas[C.VERDE].animais[0],c);});
 test("derivados têm as classes e os dispersores corrigidos",()=>{const obter=nome=>animaisRaw.find(a=>a.nome.startsWith(nome)); assert.equal(obter("Rato-do-campo").classe,"Mamífero"); assert.equal(obter("Lagarto pequeno").classe,"Réptil"); for(const n of ["Capivara","Lobo-guará","Cervo-do-pantanal"]) assert.equal(obter(n).isDispersor,true); assert.equal(efeitosRaw.length,12);});
+
+const porNome = prefixo => animaisRaw.find(carta => carta.nome.startsWith(prefixo));
+test("habilidade sem origem usa só o topo e respeita classe e sementes", () => {
+    const [e,j,o] = novo();
+    const aveEnterrada = {...animal(1), classe:"Ave"};
+    const aveCara = {...animal(5), classe:"Ave"};
+    const aveVisivel = {...animal(2), classe:"Ave"};
+    const aveNoBaralho = {...animal(4), classe:"Ave"};
+    const bloqueio = {...animal(3), classe:"Inseto"};
+    j.trilhas[C.VERDE].sementes=4;
+    e.observatorio=[[aveEnterrada,bloqueio],[aveCara],[aveVisivel],[]];
+    e.deck=[aveNoBaralho];
+    e.executarAcaoExtra(j,o,porNome("Peixe-lápis").acao);
+    assert.deepEqual(e.observatorio,[[aveEnterrada,bloqueio],[aveCara],[],[]]);
+    assert.deepEqual(e.deck,[aveNoBaralho]);
+    assert.equal(j.trilhas[C.VERDE].animais[0],aveVisivel);
+});
+test("compra de uma carta nunca vasculha o baralho", () => {
+    for (const sementes of [3,4]) {
+        const [e,j,o] = novo();
+        const carta = animal(4), deBaixo = animal(2);
+        j.trilhas[C.VERDE].sementes=sementes;
+        e.deck=[deBaixo,carta];
+        e.executarAcaoExtra(j,o,porNome("Perereca-de-vidro").acao);
+        assert.deepEqual(e.deck,[deBaixo]);
+        assert.equal((sementes===4?j.trilhas[C.VERDE].animais:e.observatorio[0])[0],carta);
+    }
+});
+test("efeitos de consultar uma pilha seguem a mesma regra da Aroeira", () => {
+    const [e,j,o] = novo();
+    const bloqueio=animal(7), enterrada=animal(2), outra=animal(4);
+    e.observatorio=[[enterrada,bloqueio],[outra],[],[]];
+    j.trilhas[C.VERDE].sementes=4;
+    e.executarAcaoExtra(j,o,porNome("Vaga-lume").acao);
+    assert.deepEqual(e.observatorio,[[bloqueio],[outra],[],[]]);
+    assert.equal(j.trilhas[C.VERDE].animais[0],enterrada);
+    assert.equal(efeitosRaw.find(efeito=>efeito.descricao.includes("uma das pilhas")).acao.tipo,T.AROEIRA);
+});
+test("carta de efeito que olha quatro segue a mesma regra do Jatobá", () => {
+    const [e,j,o] = novo();
+    const quinta=animal(4), a=animal(8), b=animal(2), c=animal(9), d=animal(6);
+    e.deck=[quinta,a,b,c,d];
+    j.trilhas[C.VERDE].sementes=4;
+    const efeito=efeitosRaw.find(carta=>carta.descricao.includes("4 próximas"));
+    e.executarAcaoExtra(j,o,efeito.acao);
+    assert.deepEqual(e.deck,[quinta,a,c,d]);
+    assert.equal(j.trilhas[C.VERDE].animais[0],b);
+});
+test("atração normal esvazia a pilha sem puxar do baralho", () => {
+    const [e,j,o] = novo();
+    const a=animal(2), b=animal(3);
+    e.observatorio=[[a],[],[],[]];
+    e.deck=[b];
+    j.trilhas[C.VERDE].sementes=3;
+    assert.equal(e.atrairDoObservatorio(j,o),true);
+    assert.deepEqual(e.observatorio,[[],[],[],[]]);
+    assert.deepEqual(e.deck,[b]);
+    assert.equal(e.atrairDoObservatorio(j,o),false);
+});
+test("todos os textos equivalentes usam a rotina correspondente", () => {
+    for (const animal of animaisRaw) {
+        if (animal.acao.tipo===T.COMPRAR) assert.match(animal.nome,/^(Perereca-de-vidro|Tatu-galinha|Tamanduá-mirim)/);
+    }
+    assert.equal(animaisRaw.filter(carta=>carta.acao.tipo===T.COMPRAR).length,3);
+    assert.equal(animaisRaw.filter(carta=>carta.acao.tipo===T.AROEIRA).length,4);
+    assert.match(mudasRaw.find(carta=>carta.acao.tipo===T.AROEIRA).nome,/^Aroeira/);
+    assert.match(mudasRaw.find(carta=>carta.acao.tipo===T.JATOBA).nome,/^Jatobá/);
+});

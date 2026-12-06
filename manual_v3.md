@@ -40,6 +40,11 @@ Após realizar uma dessas ações, passe a vez para a próxima pessoa. Antes de 
 
 **Ação extra**: os ícones abaixo do nome científico, nas cartas de animal e de muda, representam uma ação extra que você deve realizar imediatamente, desde que possa atender as condições do exato tipo de ação estabelecida. 
 
+*   **Posicionar um animal sem origem indicada**: escolha um animal que cumpra o efeito no topo de uma das quatro pilhas do observatório. A trilha da cor dele deve cumprir a condição de sementes. Se não houver um animal elegível no topo, não retire cartas do baralho nem de baixo do topo.
+*   **Comprar uma carta e posicioná-la**: compre apenas a carta do topo do baralho de animais. Se não a posicionar, coloque-a no topo de uma pilha do observatório à sua escolha. Sem cartas no baralho, esse efeito não compra nada.
+*   **Consultar uma pilha** (como Aroeira e Vaga-lume): escolha uma única pilha antes de consultar suas cartas. Você pode posicionar um animal de qualquer posição nela, se cumprir a condição de sementes. Só retire o animal escolhido; preserve a ordem dos demais.
+*   **Consultar as próximas quatro cartas** (como Jatobá): consulte até quatro cartas do topo do baralho de animais. Você pode posicionar uma que cumpra a condição de sementes; devolva as não escolhidas ao topo na ordem original.
+
 *   **Predar**: Caso a ação extra seja predar, você deve escolher um animal válido na trilha de um adversário e removê-lo. Este animal não é descartado; ele deve ser colocado no topo de qualquer uma das quatro pilhas do observatório, à sua escolha.
 
 Várias ações extras podem ser encadeadas em sequência, portanto antes de iniciar a sua jogada verifique qual é a ordem de ações que permitirá a você o maior aproveitamento do turno. Concluída a ação principal e quaisquer ação extra que puder realizar em sequencia, passe a vez.
@@ -60,7 +65,7 @@ Os ícones vermelhos no canto superior esquerdo das cartas de muda (e de animais
 
 ### C) **Atrair um animal do observatório**
 
-Você pode pegar uma carta do observatório de animais sempre que sua trilha de cor correspondente a do animal satisfaça a condição de posicionamento dela. Em seguida efetue a ação extra desta carta. Tenha em mente que o observatório de animais é composto por quatro pilhas que vão crescendo ao longo da partida, mas só é permitido selecionar cartas do topo de cada pilha. Ao escolher uma carta do topo da pilha, a próxima que estava em baixo dela passa a ficar disponível.
+Você pode pegar uma carta do observatório de animais sempre que sua trilha de cor correspondente a do animal satisfaça a condição de posicionamento dela. Em seguida efetue a ação extra desta carta. Tenha em mente que o observatório de animais é composto por quatro pilhas que vão crescendo ao longo da partida, mas só é permitido selecionar cartas do topo de cada pilha. Ao escolher uma carta do topo da pilha, a próxima que estava em baixo dela passa a ficar disponível. Se a pilha esvaziar, não compre uma carta para repô-la. Ela permanece vazia até que uma ação coloque um animal naquele espaço.
 
 ### D) Revelar dois animais
 
