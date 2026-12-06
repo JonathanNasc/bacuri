@@ -16,8 +16,8 @@ test("11 mudas no conjunto; quatro distintas por partida de duas pessoas",()=>{a
 test("migração pela carta de efeito exige quatro sementes para animal nº 4",()=>{const def=[{descricao:"migração",usada:false,acao:acao(T.MIGRAR)}]; const [e,j,o]=novo(def); const b=animal(4,C.VERDE,2); j.trilhas[C.VERDE].sementes=3; o.trilhas[C.VERDE].animais=[b]; assert.equal(e.ativarEfeito(j,o),true); assert.equal(j.trilhas[C.VERDE].animais.length,0); assert.equal(o.trilhas[C.VERDE].animais[0],b); const [e2,j2,o2]=novo(def); j2.trilhas[C.VERDE].sementes=4; o2.trilhas[C.VERDE].animais=[b]; assert.equal(e2.ativarEfeito(j2,o2),true); assert.equal(j2.trilhas[C.VERDE].animais[0],b); assert.equal(o2.trilhas[C.VERDE].animais.length,0); assert.equal(def[0].usada,false);});
 test("efeitos contam para o limite e o bônus só pontua uma vez",()=>{const def=Array.from({length:4},()=>({descricao:"um ponto de vitória para cada presa",usada:false,acao:acao(T.PONTOS_EXTRA)})); const [e,j,o]=novo(def); j.trilhas[C.VERDE].animais=[{...animal(1),isPresa:true}]; assert.equal(e.ativarEfeito(j,o),true); assert.equal(j.calcularPontos(),3); assert.equal(e.ativarEfeito(j,o),true); assert.equal(j.calcularPontos(),4); assert.equal(e.ativarEfeito(j,o),false); assert.equal(e.ativarEfeito(o,j),true); assert.ok(def.every(x=>!x.usada));});
 test("a última carta pode ser posicionada ou ir ao observatório",()=>{for (let sementes of [3,4]){const [e,j,o]=novo(); const b=animal(4); e.deck=[b]; j.trilhas[C.VERDE].sementes=sementes; assert.equal(e.revelarAnimais(j,o),true); assert.equal(e.deck.length,0); assert.equal((sementes===4?j.trilhas[C.VERDE].animais:e.observatorio[0])[0],b); assert.equal(e.revelarAnimais(j,o),false);}});
-test("Aroeira só consulta a pilha escolhida, pode retirar debaixo do topo e não bagunça a ordem",()=>{const [e,j,o]=novo(); const a=animal(7), b=animal(2), c=animal(8), d=animal(4); e.observatorio=[[a,b,c],[d],[],[]]; j.trilhas[C.VERDE].sementes=4; e.executarAcaoExtra(j,o,acao(T.AROEIRA)); assert.deepEqual(e.observatorio[0],[a,c]); assert.deepEqual(e.observatorio[1],[d]); assert.equal(j.trilhas[C.VERDE].animais[0],b);});
-test("Jatobá não vê a quinta carta e devolve as demais na mesma ordem",()=>{const [e,j,o]=novo(); const a=animal(4), b=animal(8), c=animal(2), d=animal(7), f=animal(6); e.deck=[a,b,c,d,f]; j.trilhas[C.VERDE].sementes=4; e.executarAcaoExtra(j,o,acao(T.JATOBA)); assert.deepEqual(e.deck,[a,b,d,f]); assert.equal(j.trilhas[C.VERDE].animais[0],c);});
+test("Efeito especial de consultar uma pilha está restrito à pilha escolhida, pode retirar debaixo do topo e não bagunça a ordem",()=>{const [e,j,o]=novo(); const a=animal(7), b=animal(2), c=animal(8), d=animal(4); e.observatorio=[[a,b,c],[d],[],[]]; j.trilhas[C.VERDE].sementes=4; e.executarAcaoExtra(j,o,acao(T.AROEIRA)); assert.deepEqual(e.observatorio[0],[a,c]); assert.deepEqual(e.observatorio[1],[d]); assert.equal(j.trilhas[C.VERDE].animais[0],b);});
+test("Efeito especial de olhar quatro não vê a quinta carta e devolve as demais na mesma ordem",()=>{const [e,j,o]=novo(); const a=animal(4), b=animal(8), c=animal(2), d=animal(7), f=animal(6); e.deck=[a,b,c,d,f]; j.trilhas[C.VERDE].sementes=4; e.executarAcaoExtra(j,o,acao(T.JATOBA)); assert.deepEqual(e.deck,[a,b,d,f]); assert.equal(j.trilhas[C.VERDE].animais[0],c);});
 test("derivados têm as classes e os dispersores corrigidos",()=>{const obter=nome=>animaisRaw.find(a=>a.nome.startsWith(nome)); assert.equal(obter("Rato-do-campo").classe,"Mamífero"); assert.equal(obter("Lagarto pequeno").classe,"Réptil"); for(const n of ["Capivara","Lobo-guará","Cervo-do-pantanal"]) assert.equal(obter(n).isDispersor,true); assert.equal(efeitosRaw.length,12);});
 
 const porNome = prefixo => animaisRaw.find(carta => carta.nome.startsWith(prefixo));
@@ -47,17 +47,17 @@ test("compra de uma carta nunca vasculha o baralho", () => {
         assert.equal((sementes===4?j.trilhas[C.VERDE].animais:e.observatorio[0])[0],carta);
     }
 });
-test("efeitos de consultar uma pilha seguem a mesma regra da Aroeira", () => {
+test("efeito especial de pilha mantém seu escopo", () => {
     const [e,j,o] = novo();
     const bloqueio=animal(7), enterrada=animal(2), outra=animal(4);
     e.observatorio=[[enterrada,bloqueio],[outra],[],[]];
     j.trilhas[C.VERDE].sementes=4;
-    e.executarAcaoExtra(j,o,porNome("Vaga-lume").acao);
+    e.executarAcaoExtra(j,o,efeitosRaw.find(efeito=>efeito.descricao.includes("uma das pilhas")).acao);
     assert.deepEqual(e.observatorio,[[bloqueio],[outra],[],[]]);
     assert.equal(j.trilhas[C.VERDE].animais[0],enterrada);
     assert.equal(efeitosRaw.find(efeito=>efeito.descricao.includes("uma das pilhas")).acao.tipo,T.AROEIRA);
 });
-test("carta de efeito que olha quatro segue a mesma regra do Jatobá", () => {
+test("carta de efeito que olha quatro continua separada", () => {
     const [e,j,o] = novo();
     const quinta=animal(4), a=animal(8), b=animal(2), c=animal(9), d=animal(6);
     e.deck=[quinta,a,b,c,d];
@@ -78,12 +78,43 @@ test("atração normal esvazia a pilha sem puxar do baralho", () => {
     assert.deepEqual(e.deck,[b]);
     assert.equal(e.atrairDoObservatorio(j,o),false);
 });
-test("todos os textos equivalentes usam a rotina correspondente", () => {
-    for (const animal of animaisRaw) {
-        if (animal.acao.tipo===T.COMPRAR) assert.match(animal.nome,/^(Perereca-de-vidro|Tatu-galinha|Tamanduá-mirim)/);
-    }
-    assert.equal(animaisRaw.filter(carta=>carta.acao.tipo===T.COMPRAR).length,3);
-    assert.equal(animaisRaw.filter(carta=>carta.acao.tipo===T.AROEIRA).length,4);
-    assert.match(mudasRaw.find(carta=>carta.acao.tipo===T.AROEIRA).nome,/^Aroeira/);
-    assert.match(mudasRaw.find(carta=>carta.acao.tipo===T.JATOBA).nome,/^Jatobá/);
+test("33 animais e 11 mudas: seis famílias, cinco cartas em cada uma salvo topo", () => {
+    const counts={};
+    for (const c of [...animaisRaw,...mudasRaw]) counts[c.acao.tipo]=(counts[c.acao.tipo]??0)+1;
+    assert.deepEqual(counts,{NADA:1,PLANTAR_SEMENTE:5,QUALQUER_OBSERVATORIO:5,JOGAR_EFEITO:5,POSICIONAR:18,COMPRAR:5,PREDAR:5});
+    assert.equal(porNome("Macaco-aranha").acao.tipo,T.COMPRAR);
+    assert.equal(mudasRaw.find(c=>c.nome.startsWith("Jatobá")).acao.tipo,T.COMPRAR);
+    assert.equal(mudasRaw.find(c=>c.nome.startsWith("Embaúba")).acao.tipo,T.JOGAR_EFEITO);
+    assert.equal(efeitosRaw.filter(c=>c.acao.tipo===T.MIGRAR).length,1);
+    assert.equal(efeitosRaw.filter(c=>c.acao.tipo===T.JATOBA).length,1);
+});
+test("qualquer animal: pode pegar enterrado em outra pilha, mas respeita sementes e ordem", () => {
+    const [e,j,o]=novo();
+    const primeiro=animal(2), alvo=animal(4), caro=animal(7), topo=animal(2);
+    e.observatorio=[[primeiro,animal(9),animal(8),animal(6)],[alvo,caro,topo],[],[]];
+    j.trilhas[C.VERDE].sementes=4;
+    e.executarAcaoExtra(j,o,porNome("Vaga-lume").acao);
+    assert.equal(j.trilhas[C.VERDE].animais[0],alvo);
+    assert.deepEqual(e.observatorio[1],[caro,topo]);
+    assert.equal(e.observatorio[0][0],primeiro);
+});
+test("ação extra joga a migração especial disponível sem repetir ou furar o limite", () => {
+    const migracao=efeitosRaw.find(c=>c.acao.tipo===T.MIGRAR);
+    const [e,j,o]=novo([migracao]);
+    const a=animal(4), b=animal(2);
+    j.trilhas[C.VERDE].sementes=4;
+    o.trilhas[C.VERDE].animais=[a,b];
+    const extra=mudasRaw.find(c=>c.nome.startsWith("Embaúba")).acao;
+    e.executarAcaoExtra(j,o,extra);
+    e.executarAcaoExtra(j,o,extra);
+    assert.equal(j.efeitosAtivos.length,1);
+    assert.equal(j.trilhas[C.VERDE].animais[0],a);
+    assert.deepEqual(o.trilhas[C.VERDE].animais,[b]);
+    const [e2,j2,o2]=novo([migracao]);
+    j2.efeitosAtivos=[migracao,migracao];
+    o2.trilhas[C.VERDE].animais=[a];
+    j2.trilhas[C.VERDE].sementes=4;
+    e2.executarAcaoExtra(j2,o2,extra);
+    assert.equal(e2.poolEfeitos[0].usada,false);
+    assert.deepEqual(o2.trilhas[C.VERDE].animais,[a]);
 });

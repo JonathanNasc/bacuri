@@ -10,7 +10,8 @@ export enum TipoAcao {
     PLANTAR_SEMENTE = 'PLANTAR_SEMENTE', REMOVER_SEMENTE = 'REMOVER_SEMENTE',
     POSICIONAR = 'POSICIONAR', PREDAR = 'PREDAR', COMPRAR = 'COMPRAR',
     MIGRAR = 'MIGRAR', PONTOS_EXTRA = 'PONTOS_EXTRA', DOBRAR_SLOTS = 'DOBRAR_SLOTS',
-    AROEIRA = 'AROEIRA', JATOBA = 'JATOBA', NADA = 'NADA'
+    AROEIRA = 'AROEIRA', JATOBA = 'JATOBA', QUALQUER_OBSERVATORIO = 'QUALQUER_OBSERVATORIO',
+    JOGAR_EFEITO = 'JOGAR_EFEITO', NADA = 'NADA'
 }
 
 interface AcaoExtra {
@@ -59,6 +60,10 @@ function mapearTextoParaAcao(texto: string): AcaoExtra {
     // Efeitos explícitos têm prioridade sobre palavras genéricas como
     // "posicionar" ou "sementes" no texto da mesma carta.
     if (/^comprar uma carta\b/.test(t)) return { tipo: TipoAcao.COMPRAR, quantidade: 1 };
+    if (t.startsWith("escolha qualquer animal do observatório"))
+        return { tipo: TipoAcao.QUALQUER_OBSERVATORIO, quantidade: 1 };
+    if (t.startsWith("jogar uma carta de efeito"))
+        return { tipo: TipoAcao.JOGAR_EFEITO, quantidade: 1 };
     if (/\b(?:uma (?:das )?pilha(?:s)?|uma das pilhas) do observatório\b/.test(t))
         return { tipo: TipoAcao.AROEIRA, quantidade: 1 };
     if (/\b(?:as )?(?:próximas (?:quatro|4)|(?:quatro|4) próximas) cartas do baralho\b/.test(t))
@@ -279,6 +284,21 @@ class Engine {
                 break;
             }
 
+            case TipoAcao.QUALQUER_OBSERVATORIO: {
+                const candidatos = this.observatorio.flatMap((pilha, numPilha) =>
+                    pilha.map((animal, indice) => ({ animal, indice, numPilha })));
+                const escolhido = this.escolherMelhorAnimal(j, candidatos);
+                if (escolhido) {
+                    const [animal] = this.observatorio[escolhido.numPilha].splice(escolhido.indice, 1);
+                    this.posicionarAnimal(j, oponente, animal, profundidade);
+                }
+                break;
+            }
+
+            case TipoAcao.JOGAR_EFEITO:
+                this.ativarEfeito(j, oponente, profundidade + 1);
+                break;
+
             case TipoAcao.AROEIRA:
                 this.executarAroeira(j, oponente, profundidade);
                 break;
@@ -322,7 +342,7 @@ class Engine {
         this.executarAcaoExtra(j, oponente, animal.acao, profundidade + 1);
     }
 
-    private escolherMelhorAnimal(j: Jogador, candidatos: { animal: Animal, indice: number }[]) {
+    private escolherMelhorAnimal<T extends { animal: Animal, indice: number }>(j: Jogador, candidatos: T[]) {
         return candidatos
             .filter(c => j.getSementesTotais(c.animal.cor) >= c.animal.numero)
             .sort((a, b) => j.calcularGanhoPotencial(b.animal) - j.calcularGanhoPotencial(a.animal))[0];
@@ -330,7 +350,7 @@ class Engine {
 
     private executarAroeira(j: Jogador, oponente: Jogador, profundidade: number) {
         // Escolhe a pilha usando só seu tamanho, que é público. Só então
-        // inspeciona o conteúdo da pilha escolhida (observatório não consultável).
+        // escolhe o animal dentro dela. Esta restrição vale somente para o efeito especial.
         const pilha = this.observatorio.reduce<Animal[]>((melhor, atual) =>
             atual.length > melhor.length ? atual : melhor, []);
         const escolhido = this.escolherMelhorAnimal(j,
@@ -374,15 +394,15 @@ class Engine {
         return true;
     }
 
-    ativarEfeito(j: Jogador, oponente: Jogador): boolean {
-        if (j.efeitosAtivos.length >= 2) return false;
+    ativarEfeito(j: Jogador, oponente: Jogador, profundidade = 0): boolean {
+        if (profundidade > 3 || j.efeitosAtivos.length >= 2) return false;
         const eIdx = this.poolEfeitos.findIndex(e => !e.usada);
         if (eIdx === -1) return false;
         const efeito = this.poolEfeitos[eIdx];
         efeito.usada = true;
         j.efeitosAtivos.push(efeito);
         j.efeitosAtivados = j.efeitosAtivos.length;
-        this.executarAcaoExtra(j, oponente, efeito.acao, 0, efeito);
+        this.executarAcaoExtra(j, oponente, efeito.acao, profundidade, efeito);
         return true;
     }
 

@@ -17,7 +17,7 @@ Para entender a função de cada componente vá para a sessão MAPA DE COMPONENT
 1. Distribua à sua frente quatro cartas de trilha, da esquerda para a direita, na seguinte ordem: amarelo, verde, azul e preto. Deixe espaço suficiente para o enfileiramento de cartas embaixo delas. Oriente seus adversários a fazer o mesmo.
 2. Selecione aleatoriamente duas cartas de muda (verso vermelho) por pessoa, deixe-as no centro da mesa e devolva o restante na caixa.
 3. Repita o mesmo com as cartas de efeitos (verso preto): selecione aleatoriamente duas delas por pessoa, deixe-as na mesa, abaixo das cartas de muda e devolva o restante na caixa. 
-4. Monte o observatório de animais selecionando aleatoriamente quatro cartas de animais (verso azul) e deixando-as na mesa, logo abaixo das cartas de efeito. Deixe-as viradas de modo que os animais possam ser observados. Com o restante das cartas monte um baralho de compras e coloque-o no centro da mesa.
+4. Monte o observatório de animais selecionando aleatoriamente quatro cartas de animais (verso azul) e deixando-as na mesa, logo abaixo das cartas de efeito. Deixe-as com a face para cima, uma por pilha. À medida que adicionar animais, mantenha as quatro pilhas em leque, com número e cor visíveis e ordem preservada. Com o restante das cartas monte um baralho de compras e coloque-o no centro da mesa.
 5. A pessoa que avistou um animal silvestre mais recentemente joga primeiro. Distribua quatro sementes para cada participante. Como compensação por jogar depois, a segunda pessoa (em partidas de duas pessoas) inicia a partida com 2 pontos de vitória automáticos. Em seguida plantem essas sementes iniciais conforme preferência individual, obedecendo as regras explicadas na sessão **Plantar uma semente**. 
 
 ## OBJETIVO
@@ -42,8 +42,9 @@ Após realizar uma dessas ações, passe a vez para a próxima pessoa. Antes de 
 
 *   **Posicionar um animal sem origem indicada**: escolha um animal que cumpra o efeito no topo de uma das quatro pilhas do observatório. A trilha da cor dele deve cumprir a condição de sementes. Se não houver um animal elegível no topo, não retire cartas do baralho nem de baixo do topo.
 *   **Comprar uma carta e posicioná-la**: compre apenas a carta do topo do baralho de animais. Se não a posicionar, coloque-a no topo de uma pilha do observatório à sua escolha. Sem cartas no baralho, esse efeito não compra nada.
-*   **Consultar uma pilha** (como Aroeira e Vaga-lume): escolha uma única pilha antes de consultar suas cartas. Você pode posicionar um animal de qualquer posição nela, se cumprir a condição de sementes. Só retire o animal escolhido; preserve a ordem dos demais.
-*   **Consultar as próximas quatro cartas** (como Jatobá): consulte até quatro cartas do topo do baralho de animais. Você pode posicionar uma que cumpra a condição de sementes; devolva as não escolhidas ao topo na ordem original.
+*   **Escolher qualquer animal do observatório** (como Aroeira e Vaga-lume): você pode posicionar um único animal de qualquer posição de qualquer pilha, inclusive abaixo do topo, desde que cumpra a condição de sementes da trilha da mesma cor. Preserve a ordem das outras cartas.
+*   **Escolher de uma pilha específica** (carta de efeito especial): escolha uma única pilha e posicione um animal de qualquer posição dela que cumpra a condição de sementes. Preserve a ordem das outras cartas.
+*   **Consultar as próximas quatro cartas** (carta de efeito especial): consulte até quatro cartas do topo do baralho de animais. Você pode posicionar uma que cumpra a condição de sementes; devolva as não escolhidas ao topo na ordem original.
 
 *   **Predar**: Caso a ação extra seja predar, você deve escolher um animal válido na trilha de um adversário e removê-lo. Este animal não é descartado; ele deve ser colocado no topo de qualquer uma das quatro pilhas do observatório, à sua escolha.
 
@@ -59,13 +60,11 @@ Pegue uma carta de muda que ainda esteja na mesa e escolha uma trilha para posic
 
 Os ícones vermelhos no canto superior esquerdo das cartas de muda (e de animais também), representam sementes extra a serem somadas na trilha em que essa carta estiver posicionada. Por isso, cartas de muda são úteis para aumentar a soma de sementes em cada trilha, o que é essencial para o posicionamento de animais.
 
-**Aroeira:** escolha uma pilha do observatório e consulte suas cartas. Você pode posicionar um animal de qualquer posição dessa pilha, desde que cumpra a condição de sementes na trilha da mesma cor.
-
-**Jatobá:** olhe até as próximas quatro cartas do baralho de animais. Você pode posicionar um desses animais se cumprir a condição de sementes na trilha da mesma cor. Devolva as cartas não escolhidas ao topo do baralho, na ordem original.
+**Aroeira** permite escolher qualquer animal do observatório; **Jatobá** permite comprar uma carta e tentar posicioná-la; **Embaúba** permite jogar uma carta de efeito especial.
 
 ### C) **Atrair um animal do observatório**
 
-Você pode pegar uma carta do observatório de animais sempre que sua trilha de cor correspondente a do animal satisfaça a condição de posicionamento dela. Em seguida efetue a ação extra desta carta. Tenha em mente que o observatório de animais é composto por quatro pilhas que vão crescendo ao longo da partida, mas só é permitido selecionar cartas do topo de cada pilha. Ao escolher uma carta do topo da pilha, a próxima que estava em baixo dela passa a ficar disponível. Se a pilha esvaziar, não compre uma carta para repô-la. Ela permanece vazia até que uma ação coloque um animal naquele espaço.
+Você pode pegar uma carta do observatório de animais sempre que sua trilha de cor correspondente a do animal satisfaça a condição de posicionamento dela. Em seguida efetue a ação extra desta carta. Tenha em mente que o observatório de animais é composto por quatro pilhas que vão crescendo ao longo da partida, mas só é permitido selecionar cartas do topo de cada pilha. Ao escolher uma carta do topo da pilha, a próxima que estava em baixo dela passa a ficar disponível. No seu turno, você pode levantar cartas para ler o texto e devolvê-las à mesma posição. Consultar uma carta abaixo do topo não permite pegá-la pela ação normal. Se a pilha esvaziar, não compre uma carta para repô-la. Ela permanece vazia até que uma ação coloque um animal naquele espaço.
 
 ### D) Revelar dois animais
 
@@ -73,9 +72,9 @@ Compre duas cartas do baralho de animais (verso azul), ou apenas uma se for a ú
 
 ### E) Ativar uma carta de efeito
 
-Pegue uma das cartas de efeito sobre a mesa ainda não utilizadas e ative o seu efeito. Após ativa-la deixa-a perto da sua área de jogo. Cada pessoa só pode ativar duas cartas de efeito por partida.
+Pegue uma das cartas de efeito sobre a mesa ainda não utilizadas e ative o seu efeito. Após ativa-la deixa-a perto da sua área de jogo. Cada pessoa só pode ativar duas cartas de efeito por partida, contando também as jogadas concedidas por ações extras. Cada carta de efeito especial na mesa só pode ser usada uma vez.
 
-Quando um efeito permite **migrar** um animal, a trilha da mesma cor no destino deve cumprir a condição de sementes antes de receber a carta. O animal que está migrando não contribui para essa verificação.
+Apenas a carta de efeito especial de **migração** permite migrar um animal adversário. Quando usada, a trilha da mesma cor no destino deve cumprir a condição de sementes antes de receber a carta. O animal que está migrando não contribui para essa verificação.
 
 ## FIM DE JOGO E CONTAGEM DE PONTOS
 

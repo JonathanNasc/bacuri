@@ -55,6 +55,8 @@ var TipoAcao;
     TipoAcao["DOBRAR_SLOTS"] = "DOBRAR_SLOTS";
     TipoAcao["AROEIRA"] = "AROEIRA";
     TipoAcao["JATOBA"] = "JATOBA";
+    TipoAcao["QUALQUER_OBSERVATORIO"] = "QUALQUER_OBSERVATORIO";
+    TipoAcao["JOGAR_EFEITO"] = "JOGAR_EFEITO";
     TipoAcao["NADA"] = "NADA";
 })(TipoAcao || (exports.TipoAcao = TipoAcao = {}));
 const MULTIPLICADORES = { [Cor.AMARELO]: 1, [Cor.VERDE]: 2, [Cor.AZUL]: 3, [Cor.PRETO]: 4 };
@@ -88,6 +90,10 @@ function mapearTextoParaAcao(texto) {
     // "posicionar" ou "sementes" no texto da mesma carta.
     if (/^comprar uma carta\b/.test(t))
         return { tipo: TipoAcao.COMPRAR, quantidade: 1 };
+    if (t.startsWith("escolha qualquer animal do observatório"))
+        return { tipo: TipoAcao.QUALQUER_OBSERVATORIO, quantidade: 1 };
+    if (t.startsWith("jogar uma carta de efeito"))
+        return { tipo: TipoAcao.JOGAR_EFEITO, quantidade: 1 };
     if (/\b(?:uma (?:das )?pilha(?:s)?|uma das pilhas) do observatório\b/.test(t))
         return { tipo: TipoAcao.AROEIRA, quantidade: 1 };
     if (/\b(?:as )?(?:próximas (?:quatro|4)|(?:quatro|4) próximas) cartas do baralho\b/.test(t))
@@ -306,6 +312,18 @@ class Engine {
                 }
                 break;
             }
+            case TipoAcao.QUALQUER_OBSERVATORIO: {
+                const candidatos = this.observatorio.flatMap((pilha, numPilha) => pilha.map((animal, indice) => ({ animal, indice, numPilha })));
+                const escolhido = this.escolherMelhorAnimal(j, candidatos);
+                if (escolhido) {
+                    const [animal] = this.observatorio[escolhido.numPilha].splice(escolhido.indice, 1);
+                    this.posicionarAnimal(j, oponente, animal, profundidade);
+                }
+                break;
+            }
+            case TipoAcao.JOGAR_EFEITO:
+                this.ativarEfeito(j, oponente, profundidade + 1);
+                break;
             case TipoAcao.AROEIRA:
                 this.executarAroeira(j, oponente, profundidade);
                 break;
@@ -355,7 +373,7 @@ class Engine {
     }
     executarAroeira(j, oponente, profundidade) {
         // Escolhe a pilha usando só seu tamanho, que é público. Só então
-        // inspeciona o conteúdo da pilha escolhida (observatório não consultável).
+        // escolhe o animal dentro dela. Esta restrição vale somente para o efeito especial.
         const pilha = this.observatorio.reduce((melhor, atual) => atual.length > melhor.length ? atual : melhor, []);
         const escolhido = this.escolherMelhorAnimal(j, pilha.map((animal, indice) => ({ animal, indice })));
         if (!escolhido)
@@ -400,8 +418,8 @@ class Engine {
         }
         return true;
     }
-    ativarEfeito(j, oponente) {
-        if (j.efeitosAtivos.length >= 2)
+    ativarEfeito(j, oponente, profundidade = 0) {
+        if (profundidade > 3 || j.efeitosAtivos.length >= 2)
             return false;
         const eIdx = this.poolEfeitos.findIndex(e => !e.usada);
         if (eIdx === -1)
@@ -410,7 +428,7 @@ class Engine {
         efeito.usada = true;
         j.efeitosAtivos.push(efeito);
         j.efeitosAtivados = j.efeitosAtivos.length;
-        this.executarAcaoExtra(j, oponente, efeito.acao, 0, efeito);
+        this.executarAcaoExtra(j, oponente, efeito.acao, profundidade, efeito);
         return true;
     }
     podePlantarSemente(j, cor) {
