@@ -46,7 +46,7 @@ Após realizar uma dessas ações, passe a vez para a próxima pessoa. Antes de 
 *   **Escolher de uma pilha específica** (carta de efeito especial): escolha uma única pilha e posicione um animal de qualquer posição dela que cumpra a condição de sementes. Preserve a ordem das outras cartas.
 *   **Consultar as próximas quatro cartas** (carta de efeito especial): consulte até quatro cartas do topo do baralho de animais. Você pode posicionar uma que cumpra a condição de sementes; devolva as não escolhidas ao topo na ordem original.
 
-*   **Predar**: Caso a ação extra seja predar, você deve escolher um animal válido na trilha de um adversário e removê-lo. Este animal não é descartado; ele deve ser colocado no topo de qualquer uma das quatro pilhas do observatório, à sua escolha.
+*   **Predar**: Escolha e remova da trilha de um adversário a quantidade de animais válidos indicada na carta. Se houver menos alvos válidos do que a quantidade indicada, remova apenas os disponíveis. Por exemplo, se a Sucuri-verde encontrar uma única presa verde válida, ela preda essa presa. Cada animal removido vai para o topo de uma das quatro pilhas do observatório, à sua escolha.
 
 Várias ações extras podem ser encadeadas em sequência, portanto antes de iniciar a sua jogada verifique qual é a ordem de ações que permitirá a você o maior aproveitamento do turno. Concluída a ação principal e quaisquer ação extra que puder realizar em sequencia, passe a vez.
 

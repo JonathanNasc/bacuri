@@ -171,3 +171,17 @@ test("predação sem alvos válidos não altera trilha nem observatório",()=>{
     assert.equal(o.trilhas[C.AMARELO].animais[0],alvos.presaAmarela);
     assert.deepEqual(e.observatorio,base.map(a=>[a]));
 });
+
+test("Sucuri-verde preda a única presa verde válida quando falta uma segunda",()=>{
+    const {e,j,o,alvos,propria,base}=montarPredacao();
+    o.trilhas[C.VERDE].animais=[alvos.naoPresaVerde,alvos.presaVerde1];
+    e.executarAcaoExtra(j,o,porNome("Sucuri-verde").acao);
+    assert.deepEqual(o.trilhas[C.VERDE].animais,[alvos.naoPresaVerde]);
+    assert.equal(o.trilhas[C.AMARELO].animais[0],alvos.presaAmarela);
+    assert.equal(o.trilhas[C.AZUL].animais[0],alvos.presaAzul);
+    assert.equal(j.trilhas[C.AMARELO].animais[0],propria);
+    assert.deepEqual(e.observatorio.flatMap((pilha,i)=>{
+        assert.equal(pilha[0],base[i]);
+        return pilha.slice(1);
+    }),[alvos.presaVerde1]);
+});

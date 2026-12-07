@@ -315,9 +315,7 @@ class Engine {
                             ? an.isPresa
                             : an.classe.trim().toLowerCase() === alvo))
                         .map(an => ({ cor, an })));
-                // Caso com alvos insuficientes fica sem resolução no simulador até confirmar
-                // se a quantidade indicada pressupõe todos os alvos ou permite resolução parcial.
-                if (candidatos.length < acao.quantidade) break;
+                // Se faltarem alvos válidos, resolva apenas com os disponíveis.
                 for (const { cor, an } of candidatos.slice(0, acao.quantidade)) {
                     const trilha = oponente.trilhas[cor].animais;
                     trilha.splice(trilha.indexOf(an), 1);
