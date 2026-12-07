@@ -307,15 +307,25 @@ class Engine {
                 this.executarJatoba(j, oponente, profundidade);
                 break;
 
-            case TipoAcao.PREDAR:
-                let predado: Animal | null = null;
-                for (const cor of Object.values(Cor)) {
-                    const t = oponente.trilhas[cor];
-                    const pIdx = t.animais.findIndex(an => acao.alvos?.some(al => an.classe.toLowerCase().includes(al) || (al === 'presa' && an.isPresa)));
-                    if (pIdx !== -1) { predado = t.animais.splice(pIdx, 1)[0]; break; }
+            case TipoAcao.PREDAR: {
+                const candidatos = Object.values(Cor)
+                    .filter(cor => !acao.corAlvo || acao.corAlvo === 'QUALQUER' || acao.corAlvo === cor)
+                    .flatMap(cor => oponente.trilhas[cor].animais
+                        .filter(an => acao.alvos?.some(alvo => alvo === 'presa'
+                            ? an.isPresa
+                            : an.classe.trim().toLowerCase() === alvo))
+                        .map(an => ({ cor, an })));
+                // Caso com alvos insuficientes fica sem resolução no simulador até confirmar
+                // se a quantidade indicada pressupõe todos os alvos ou permite resolução parcial.
+                if (candidatos.length < acao.quantidade) break;
+                for (const { cor, an } of candidatos.slice(0, acao.quantidade)) {
+                    const trilha = oponente.trilhas[cor].animais;
+                    trilha.splice(trilha.indexOf(an), 1);
+                    // O bot mantém sua política de escolher qualquer pilha.
+                    this.observatorio[Math.floor(Math.random() * this.observatorio.length)].push(an);
                 }
-                if (predado) this.observatorio[Math.floor(Math.random()*4)].push(predado);
                 break;
+            }
         }
     }
 

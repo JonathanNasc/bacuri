@@ -118,3 +118,56 @@ test("ação extra joga a migração especial disponível sem repetir ou furar o
     assert.equal(e2.poolEfeitos[0].usada,false);
     assert.deepEqual(o2.trilhas[C.VERDE].animais,[a]);
 });
+
+// Casos da auditoria de predação (2026-12-07): cartas retiradas voltam ao topo.
+const montarPredacao = () => {
+    const [e,j,o] = novo();
+    const criar = (cor,classe,isPresa) => ({...animal(1,cor),classe,isPresa});
+    const alvos = {
+        presaAmarela:criar(C.AMARELO,"Ave",true),
+        insetoVerde:criar(C.VERDE,"Inseto",false),
+        naoPresaVerde:criar(C.VERDE,"Ave",false),
+        presaVerde1:criar(C.VERDE,"Ave",true),
+        presaVerde2:criar(C.VERDE,"Mamífero",true),
+        presaVerde3:criar(C.VERDE,"Réptil",true),
+        presaAzul:criar(C.AZUL,"Anfíbio",true),
+    };
+    for (const a of Object.values(alvos)) o.trilhas[a.cor].animais.push(a);
+    const propria = criar(C.AMARELO,"Inseto",true);
+    j.trilhas[C.AMARELO].animais.push(propria);
+    const base = [0,1,2,3].map(() => animal(7));
+    e.observatorio = base.map(a=>[a]);
+    return {e,j,o,alvos,propria,base};
+};
+for (const [carta,quantidade,escolhiveis] of [
+    ["Lagartixa",1,["insetoVerde"]],
+    ["Lagarto pequeno",1,["insetoVerde"]],
+    ["Lobo-guará",1,["presaVerde1","presaVerde2","presaVerde3"]],
+    ["Onça-pintada",1,["presaAzul"]],
+    ["Sucuri-verde",2,["presaVerde1","presaVerde2","presaVerde3"]],
+]) {
+    test(carta+": preda somente alvos válidos, na quantidade indicada",()=>{
+        const {e,j,o,alvos,propria,base}=montarPredacao();
+        const todos=Object.values(alvos);
+        e.executarAcaoExtra(j,o,porNome(carta).acao);
+        const restantes=Object.values(o.trilhas).flatMap(t=>t.animais);
+        const retirados=todos.filter(a=>!restantes.includes(a));
+        assert.equal(retirados.length,quantidade);
+        assert.ok(retirados.every(a=>escolhiveis.some(nome=>alvos[nome]===a)));
+        assert.equal(j.trilhas[C.AMARELO].animais[0],propria);
+        const devolvidos=e.observatorio.flatMap((pilha,i)=>{
+            assert.equal(pilha[0],base[i]);
+            return pilha.slice(1);
+        });
+        assert.equal(devolvidos.length,quantidade);
+        assert.ok(devolvidos.every(a=>retirados.includes(a)));
+        assert.equal(new Set(devolvidos).size,quantidade);
+    });
+}
+test("predação sem alvos válidos não altera trilha nem observatório",()=>{
+    const {e,j,o,alvos,base}=montarPredacao();
+    o.trilhas[C.AZUL].animais=[];
+    e.executarAcaoExtra(j,o,porNome("Onça-pintada").acao);
+    assert.equal(o.trilhas[C.AMARELO].animais[0],alvos.presaAmarela);
+    assert.deepEqual(e.observatorio,base.map(a=>[a]));
+});
