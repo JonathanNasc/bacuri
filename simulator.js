@@ -224,15 +224,15 @@ class Engine {
     poolEfeitos = [];
     pontosBonusP2;
     constructor(dados, pontosBonusP2) {
-        this.deck = [...dados.animais].sort(() => Math.random() - 0.5);
+        this.deck = embaralhar([...dados.animais]);
         // Em 2 jogadores, ficam disponíveis exatamente 2 mudas por pessoa.
         this.mudas = embaralhar([...dados.mudas]).slice(0, 4);
         // Cada partida recebe seus próprios objetos de efeito e suas próprias flags.
-        this.efeitos = dados.efeitos.map(e => ({
+        this.efeitos = embaralhar(dados.efeitos.map(e => ({
             ...e,
             usada: false,
             acao: { ...e.acao, alvos: e.acao.alvos ? [...e.acao.alvos] : undefined }
-        })).sort(() => Math.random() - 0.5);
+        })));
         this.pontosBonusP2 = pontosBonusP2;
         for (let i = 0; i < 4; i++)
             if (this.deck.length > 0)

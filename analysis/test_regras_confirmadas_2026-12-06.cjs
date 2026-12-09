@@ -185,3 +185,23 @@ test("Sucuri-verde preda a única presa verde válida quando falta uma segunda",
         return pilha.slice(1);
     }),[alvos.presaVerde1]);
 });
+test("baralho e efeitos são embaralhados de forma uniforme", () => {
+    // Conta qual carta fica na base de cada pilha (posição 0, que a montagem não retira)
+    // em muitas partidas. Com Fisher-Yates cada carta cai ali ~1/n das vezes; com
+    // sort(() => Math.random() - 0.5) a distribuição fica muito concentrada.
+    seed = 20261209;
+    const partidas = 33000;
+    const baseBaralho = new Map(), baseEfeitos = new Map();
+    for (let i = 0; i < partidas; i++) {
+        const e = new Engine({animais: animaisRaw, mudas: mudasRaw, efeitos: efeitosRaw}, 0);
+        baseBaralho.set(e.deck[0].nome, (baseBaralho.get(e.deck[0].nome) || 0) + 1);
+        baseEfeitos.set(e.efeitos[0].descricao, (baseEfeitos.get(e.efeitos[0].descricao) || 0) + 1);
+    }
+    for (const [contagem, cartas] of [[baseBaralho, animaisRaw.map(a => a.nome)], [baseEfeitos, efeitosRaw.map(x => x.descricao)]]) {
+        const esperado = partidas / cartas.length;
+        for (const carta of cartas) {
+            const desvio = Math.abs((contagem.get(carta) || 0) - esperado) / esperado;
+            assert.ok(desvio < 0.2, `${carta}: ${contagem.get(carta) || 0} vezes, esperado ~${Math.round(esperado)}`);
+        }
+    }
+});

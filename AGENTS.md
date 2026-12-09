@@ -50,7 +50,7 @@ cd gerador_de_cartas && node ../simulator.js
 # tsc currently reports type errors but still emits JS. One of them is a real bug:
 # `efeitosAtivados` vs `efeitosAtivos` (simulator.ts ~line 327) — the uninitialized
 # effect counter described under "Known inconsistencies".
-npx -p typescript -p @types/node tsc simulator.ts --target es2020 --module commonjs --types node
+npx -p typescript -p @types/node tsc simulator.ts --target es2022 --module commonjs --types node
 
 # Reproducible diagnostics, run from project root
 node analysis/audit_simulator.cjs 10000
