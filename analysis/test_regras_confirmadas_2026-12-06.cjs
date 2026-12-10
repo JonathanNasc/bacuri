@@ -205,3 +205,16 @@ test("baralho e efeitos são embaralhados de forma uniforme", () => {
         }
     }
 });
+test("cadeias de ações extras não são cortadas por profundidade", () => {
+    // Sete animais na mesma pilha, cada um com "posicionar um animal" sem filtro.
+    // Atrair o topo deve encadear todos, pois o manual não limita o encadeamento.
+    const [e,j,o] = novo();
+    const encadeia = n => ({...animal(n), acao: {tipo: T.POSICIONAR, quantidade: 1, alvos: [], corAlvo: 'QUALQUER'}});
+    const pilha = [1,2,3,4,5,6,7].map(encadeia);
+    e.observatorio = [pilha.slice(), [], [], []];
+    j.trilhas[C.VERDE].sementes = 4;
+    j.trilhas[C.VERDE].mudas = [{nome: "teste", bonusSementes: 3, acao: {tipo: T.NADA, quantidade: 0}}];
+    assert.equal(e.atrairDoObservatorio(j,o), true);
+    assert.equal(j.trilhas[C.VERDE].animais.length, 7);
+    assert.deepEqual(e.observatorio[0], []);
+});

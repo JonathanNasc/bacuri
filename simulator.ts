@@ -19,6 +19,8 @@ interface AcaoExtra {
     corAlvo?: Cor | 'QUALQUER';
 }
 
+const LIMITE_CADEIA = 200;
+
 const MULTIPLICADORES = { [Cor.AMARELO]: 1, [Cor.VERDE]: 2, [Cor.AZUL]: 3, [Cor.PRETO]: 4 };
 
 interface Animal {
@@ -228,7 +230,10 @@ class Engine {
     }
 
     executarAcaoExtra(j: Jogador, oponente: Jogador, acao: AcaoExtra, profundidade = 0, efeitoOriginario?: Efeito) {
-        if (profundidade > 3 || acao.tipo === TipoAcao.NADA) return;
+        // O manual não limita o encadeamento. Cada passo consome uma carta, uma
+        // semente ou um efeito, então a cadeia termina; o limite só acusa um laço.
+        if (profundidade > LIMITE_CADEIA) throw new Error("cadeia de ações extras não terminou");
+        if (acao.tipo === TipoAcao.NADA) return;
         
         if (acao.tipo === TipoAcao.PONTOS_EXTRA && efeitoOriginario) {
             // A carta já foi registrada por ativarEfeito; não a conte duas vezes.
@@ -403,7 +408,7 @@ class Engine {
     }
 
     ativarEfeito(j: Jogador, oponente: Jogador, profundidade = 0): boolean {
-        if (profundidade > 3 || j.efeitosAtivos.length >= 2) return false;
+        if (j.efeitosAtivos.length >= 2) return false;
         const eIdx = this.poolEfeitos.findIndex(e => !e.usada);
         if (eIdx === -1) return false;
         const efeito = this.poolEfeitos[eIdx];

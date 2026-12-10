@@ -59,6 +59,7 @@ var TipoAcao;
     TipoAcao["JOGAR_EFEITO"] = "JOGAR_EFEITO";
     TipoAcao["NADA"] = "NADA";
 })(TipoAcao || (exports.TipoAcao = TipoAcao = {}));
+const LIMITE_CADEIA = 200;
 const MULTIPLICADORES = { [Cor.AMARELO]: 1, [Cor.VERDE]: 2, [Cor.AZUL]: 3, [Cor.PRETO]: 4 };
 // --- PARSER ---
 function parseCSVLine(line) {
@@ -258,7 +259,11 @@ class Engine {
         }
     }
     executarAcaoExtra(j, oponente, acao, profundidade = 0, efeitoOriginario) {
-        if (profundidade > 3 || acao.tipo === TipoAcao.NADA)
+        // O manual não limita o encadeamento. Cada passo consome uma carta, uma
+        // semente ou um efeito, então a cadeia termina; o limite só acusa um laço.
+        if (profundidade > LIMITE_CADEIA)
+            throw new Error("cadeia de ações extras não terminou");
+        if (acao.tipo === TipoAcao.NADA)
             return;
         if (acao.tipo === TipoAcao.PONTOS_EXTRA && efeitoOriginario) {
             // A carta já foi registrada por ativarEfeito; não a conte duas vezes.
@@ -423,7 +428,7 @@ class Engine {
         return true;
     }
     ativarEfeito(j, oponente, profundidade = 0) {
-        if (profundidade > 3 || j.efeitosAtivos.length >= 2)
+        if (j.efeitosAtivos.length >= 2)
             return false;
         const eIdx = this.poolEfeitos.findIndex(e => !e.usada);
         if (eIdx === -1)
