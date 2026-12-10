@@ -218,3 +218,27 @@ test("cadeias de ações extras não são cortadas por profundidade", () => {
     assert.equal(j.trilhas[C.VERDE].animais.length, 7);
     assert.deepEqual(e.observatorio[0], []);
 });
+test("predação escolhe o alvo válido que mais tira pontos do adversário", () => {
+    const [e,j,o] = novo();
+    const presa = n => ({...animal(n), isPresa: true, classe: "Mamífero"});
+    const pequena = presa(1), grande = presa(5);
+    o.trilhas[C.VERDE].animais = [pequena, grande];
+    e.executarAcaoExtra(j,o,porNome("Lobo-guará").acao);
+    assert.deepEqual(o.trilhas[C.VERDE].animais, [pequena]);
+    assert.ok(e.observatorio.some(pilha => pilha.includes(grande)));
+});
+test("migração escolhe o animal elegível que mais muda a diferença de placar", () => {
+    const def=[{descricao:"migrar um animal de um adversario para sua trilha",usada:false,acao:acao(T.MIGRAR)}];
+    const [e,j,o] = novo(def);
+    const verde = animal(2, C.VERDE), azul = animal(3, C.AZUL);
+    o.trilhas[C.VERDE].animais = [verde];
+    o.trilhas[C.AZUL].animais = [azul];
+    j.trilhas[C.VERDE].sementes = 4; j.trilhas[C.AZUL].sementes = 3;
+    assert.equal(e.ativarEfeito(j,o), true);
+    // A trilha azul de j é um array do contexto do simulador: compare tamanho e referência.
+    assert.equal(j.trilhas[C.AZUL].animais.length, 1);
+    assert.equal(j.trilhas[C.AZUL].animais[0], azul);
+    assert.equal(j.trilhas[C.VERDE].animais.length, 0);
+    assert.deepEqual(o.trilhas[C.VERDE].animais, [verde]);
+    assert.deepEqual(o.trilhas[C.AZUL].animais, []);
+});

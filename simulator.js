@@ -274,19 +274,19 @@ class Engine {
                 j.trilhas[Cor.AMARELO].maxSementes = 8;
                 j.trilhas[Cor.VERDE].maxSementes = 6;
                 break;
-            case TipoAcao.MIGRAR:
-                let migrado = null;
-                for (const cor of Object.values(Cor)) {
-                    const t = oponente.trilhas[cor];
-                    const idx = t.animais.findIndex(an => j.getSementesTotais(an.cor) >= an.numero);
-                    if (idx !== -1) {
-                        migrado = t.animais.splice(idx, 1)[0];
-                        break;
-                    }
-                }
-                if (migrado)
+            case TipoAcao.MIGRAR: {
+                // O bot escolhe, entre os animais que cumprem a condição de sementes,
+                // o que mais aumenta a diferença de placar.
+                const elegiveis = Object.values(Cor).flatMap(cor => oponente.trilhas[cor].animais
+                    .filter(an => j.getSementesTotais(an.cor) >= an.numero));
+                const migrado = melhorPor(elegiveis, an => perdaAoRemover(oponente, an) + ganhoAoReceber(j, an));
+                if (migrado) {
+                    const t = oponente.trilhas[migrado.cor].animais;
+                    t.splice(t.indexOf(migrado), 1);
                     j.trilhas[migrado.cor].animais.push(migrado);
+                }
                 break;
+            }
             case TipoAcao.PLANTAR_SEMENTE:
                 for (let i = 0; i < acao.quantidade; i++) {
                     const corS = [Cor.AMARELO, Cor.VERDE, Cor.AZUL, Cor.PRETO].find(c => this.podePlantarSemente(j, c));
@@ -344,7 +344,11 @@ class Engine {
                     : an.classe.trim().toLowerCase() === alvo))
                     .map(an => ({ cor, an })));
                 // Se faltarem alvos válidos, resolva apenas com os disponíveis.
-                for (const { cor, an } of candidatos.slice(0, acao.quantidade)) {
+                // O bot escolhe, um por vez, o alvo que mais tira pontos do adversário.
+                for (let n = 0; n < acao.quantidade && candidatos.length > 0; n++) {
+                    const alvo = melhorPor(candidatos, c => perdaAoRemover(oponente, c.an));
+                    candidatos.splice(candidatos.indexOf(alvo), 1);
+                    const { cor, an } = alvo;
                     const trilha = oponente.trilhas[cor].animais;
                     trilha.splice(trilha.indexOf(an), 1);
                     // O bot mantém sua política de escolher qualquer pilha.
@@ -490,6 +494,37 @@ class Engine {
         }
         return jogadores;
     }
+}
+// Primeiro item de maior valor (empates ficam com o primeiro), ou undefined se vazio.
+function melhorPor(itens, valor) {
+    let melhor, melhorValor = -Infinity;
+    for (const item of itens) {
+        const v = valor(item);
+        if (v > melhorValor) {
+            melhor = item;
+            melhorValor = v;
+        }
+    }
+    return melhor;
+}
+// Quantos pontos o jogador perderia se o animal saísse da trilha dele.
+function perdaAoRemover(dono, animal) {
+    const t = dono.trilhas[animal.cor].animais;
+    const antes = dono.calcularPontos();
+    const i = t.indexOf(animal);
+    t.splice(i, 1);
+    const depois = dono.calcularPontos();
+    t.splice(i, 0, animal);
+    return antes - depois;
+}
+// Quantos pontos o jogador ganharia se o animal entrasse na trilha dele.
+function ganhoAoReceber(j, animal) {
+    const t = j.trilhas[animal.cor].animais;
+    const antes = j.calcularPontos();
+    t.push(animal);
+    const depois = j.calcularPontos();
+    t.pop();
+    return depois - antes;
 }
 function embaralhar(items) {
     for (let i = items.length - 1; i > 0; i--) {
